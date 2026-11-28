@@ -63,3 +63,5 @@ compile_commands.json
 fs.bin
 data/
 data/config.json
+
+src/lib/*

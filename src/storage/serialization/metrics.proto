@@ -1,0 +1,61 @@
+syntax = "proto2";
+import "nanopb.proto";
+
+message FloatMetric {
+  optional string name        = 1 [(nanopb).max_size = 32];
+  optional uint32 datatype    = 4;    // 9 = Float
+  optional float  float_value = 12;
+}
+
+message BoolMetric {
+  optional string name          = 1 [(nanopb).max_size = 32];
+  optional uint32 datatype      = 4;  // 11 = Boolean
+  optional bool   boolean_value = 14;
+}
+
+message BytesMetric {
+  optional string name        = 1 [(nanopb).max_size = 32];
+  optional uint32 datatype    = 4;    // 17 = Bytes
+  optional bytes  bytes_value = 16 [(nanopb).max_size = 16];
+}
+
+message NodeMetric {
+  optional string name          = 1 [(nanopb).max_size = 32];
+  optional uint32 datatype      = 4;  // 8 = UInt64, 11 = Boolean
+  optional uint64 long_value    = 11;
+  optional bool   boolean_value = 14;
+}
+
+message floatReadingPb {
+  optional uint64      timestamp = 1;
+  optional FloatMetric metric    = 2;
+  optional uint64      seq       = 3;
+}
+
+message boolReadingPb {
+  optional uint64     timestamp = 1;
+  optional BoolMetric metric    = 2;
+  optional uint64     seq       = 3;
+}
+
+message triggerReadingPb {
+  optional uint64     timestamp = 1;
+  optional BoolMetric metric    = 2;
+  optional uint64     seq       = 3;
+}
+
+message geospatialReadingPb {
+  optional uint64      timestamp = 1;
+  optional BytesMetric metric    = 2;
+  optional uint64      seq       = 3;
+}
+
+message nodeBirthPb {
+  optional uint64     timestamp = 1;
+  repeated NodeMetric metrics   = 2 [(nanopb).max_count = 8];
+  optional uint64     seq       = 3;
+}
+
+message nodeDeathPb {
+  repeated NodeMetric metrics = 2 [(nanopb).max_count = 8];
+}

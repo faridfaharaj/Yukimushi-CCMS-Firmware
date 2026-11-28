@@ -12,14 +12,19 @@ namespace Messaging {
 constexpr unsigned long STATUS_UPDATE_RATE_MS = 60000;
 
 WiFiEventHandler onConnected;
+uint8_t seq = 0;
 
 template <typename T> bool publishReadingBase(T &reading) {
-  uint8_t buffer[reading.size()];
-  size_t n = reading.serialize(buffer);
+  uint8_t buffer[reading.pbSize()];
+  size_t n = reading.serializePb(buffer, seq);
 
-  return CommsManager::wifiConnected() && CommsManager::mqttConnected() &&
-         CommsManager::mqttPublish(
-             CommsManager::getTopic(MqttTopicMessageType::NDATA), buffer, n);
+  if (CommsManager::wifiConnected() && CommsManager::mqttConnected() &&
+      CommsManager::mqttPublish(
+          CommsManager::getTopic(MqttTopicMessageType::NDATA), buffer, n)) {
+    seq++;
+    return true;
+  }
+  return false;
 }
 
 bool publishReading(HumidityReading &reading) {
@@ -66,35 +71,39 @@ template <typename T> void processReading(T &reading) {
   }
 }
 
-template <typename T> void publishStored() {
+template <typename T> bool publishStored() {
   T reading;
   do {
     while (InMemoryStorage::load(reading)) {
       if (!publishReading(reading)) {
         InMemoryStorage::store(reading);
-        return;
+        return false;
       }
       yield();
     }
   } while (InMemoryStorage::fill(reading));
+  return true;
 }
 
-void sendStatusUpdate(DeviceState state) {
+bool sendStatusUpdate(DeviceState state) {
   uint8_t payload = static_cast<uint8_t>(state);
-  CommsManager::mqttPublish(CommsManager::getTopic(MqttTopicMessageType::DDATA),
-                            &payload, sizeof(payload));
+
+  return (CommsManager::wifiConnected() && CommsManager::mqttConnected() &&
+          CommsManager::mqttPublish(
+              CommsManager::getTopic(MqttTopicMessageType::DDATA), &payload,
+              sizeof(payload)));
 }
 
 } // namespace Messaging
 
 void Messaging::publishStorage() {
-  publishStored<GeospatialReading>();
-  publishStored<HumidityReading>();
-  publishStored<TemperatureReading>();
-  publishStored<LightReading>();
-  publishStored<CoverReading>();
-  publishStored<ShockReading>();
-  publishStored<TippedReading>();
+  if (!publishStored<GeospatialReading>() ||
+      !publishStored<HumidityReading>() ||
+      !publishStored<TemperatureReading>() || !publishStored<LightReading>() ||
+      !publishStored<CoverReading>() || !publishStored<ShockReading>() ||
+      !publishStored<TippedReading>())
+    return;
+  Serial.println("Published storaged readings!");
 }
 
 void Messaging::init() {

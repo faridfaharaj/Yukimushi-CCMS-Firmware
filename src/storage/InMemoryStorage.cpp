@@ -3,13 +3,13 @@
 
 namespace InMemoryStorage {
 
-Queue<50, GeospatialReading> geospatial;
-Queue<50, HumidityReading> humidity;
-Queue<50, TemperatureReading> temperature;
-Queue<50, LightReading> light;
-Queue<50, CoverReading> cover;
-Queue<50, ShockReading> shock;
-Queue<50, TippedReading> tipped;
+Queue<30, GeospatialReading> geospatial;
+Queue<30, HumidityReading> humidity;
+Queue<30, TemperatureReading> temperature;
+Queue<30, LightReading> light;
+Queue<30, CoverReading> cover;
+Queue<30, ShockReading> shock;
+Queue<30, TippedReading> tipped;
 
 template <size_t N, typename T> void push(Queue<N, T> &q, const T &reading) {
   if (q.isFull() && !DiskStorage::write<N, T>(q))

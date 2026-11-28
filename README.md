@@ -1,6 +1,22 @@
 # Yukimushi Cold Chain Monitor System Firmware
 Arduino firmware for Yukimushi Cold Chain Monitoring System's devices.
 
+# Requirements 
+
+## nanoPb
+
+download from https://github.com/nanopb/nanopb and drop:
+- `pb.h`
+- `pb_common.c`
+- `pb_encode.c`
+- `pb:encode.h`
+
+onto `lib/` directory on project root
+
+## Certificates
+
+drop `ca.crt`, `client.crt` and `cleint.key` onto `data/` directory on project root
+
 # Arduino-cli
 
 ## Compiling

@@ -26,8 +26,8 @@ void setup() {
       delay(1000);
   }
 
-  const char *WIFI_SSID = doc["wifi"]["ssid"] | "";
-  const char *WIFI_PASSWORD = doc["wifi"]["password"] | "";
+  const char *WIFI_SSID = doc["wifi"]["ssid"] | "SSID_HERE";
+  const char *WIFI_PASSWORD = doc["wifi"]["password"] | ".";
 
   const char *mqttServer = doc["mqtt"]["server"] | "yukimushi.org";
   uint16_t port = doc["mqtt"]["port"] | 1883;

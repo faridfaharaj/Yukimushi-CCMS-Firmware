@@ -50,12 +50,16 @@ bool mqttConnect() {
     return false;
 
   Serial.println("Trying to connect mqtt...");
+  Serial.printf("heap=%u maxblock=%u\n", ESP.getFreeHeap(),
+                ESP.getMaxFreeBlockSize());
 
   mqttWifiSecure.stop();
   if (!mqttClient.connect(clientId)) {
     char err[128];
     int code = mqttWifiSecure.getLastSSLError(err, sizeof(err));
     Serial.printf("ssl code=%d msg=%s\n", code, err);
+
+    Serial.printf("mqtt state=%d\n", mqttClient.state());
     return false;
   }
 
@@ -171,6 +175,12 @@ void CommsManager::mqttInit(const char *server, uint16_t port,
   mqttClient.setServer(mqttServer, port);
   mqttClient.setCallback(callback);
   mqttClient.setSocketTimeout(10);
+
+  Serial.println("MQTT setup!");
+  Serial.print("broker: ");
+  Serial.println(mqttServer);
+  Serial.print("port: ");
+  Serial.println(port);
 }
 
 void CommsManager::ntpInit() { configTime(0, 0, "pool.ntp.org"); }
