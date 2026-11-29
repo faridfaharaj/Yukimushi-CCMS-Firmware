@@ -38,12 +38,6 @@ message boolReadingPb {
   optional uint64     seq       = 3;
 }
 
-message triggerReadingPb {
-  optional uint64     timestamp = 1;
-  optional BoolMetric metric    = 2;
-  optional uint64     seq       = 3;
-}
-
 message geospatialReadingPb {
   optional uint64      timestamp = 1;
   optional BytesMetric metric    = 2;

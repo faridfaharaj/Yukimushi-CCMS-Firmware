@@ -28,7 +28,6 @@ WiFiEventHandler onWifiDisconnected;
 
 Event<1> onMQTTconnected;
 
-// only for debugging, delete later maybe?
 bool hadMQTT = false;
 
 void callback(char *topic, byte *payload, unsigned int length) {
@@ -37,7 +36,6 @@ void callback(char *topic, byte *payload, unsigned int length) {
   memcpy(cstring, payload, n);
   cstring[n] = '\0';
 
-  // do stuff
 }
 
 bool mqttConnect() {

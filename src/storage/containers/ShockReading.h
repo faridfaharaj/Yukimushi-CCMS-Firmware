@@ -13,10 +13,10 @@ public:
     return ShockReading(stamp);
   }
 
-  static constexpr size_t pbSize() { return triggerReadingPb_size; }
+  static constexpr size_t pbSize() { return boolReadingPb_size; }
 
   size_t serializePb(uint8_t *buffer, uint64_t seq) const {
-    triggerReadingPb msg = triggerReadingPb_init_zero;
+    boolReadingPb msg = boolReadingPb_init_zero;
     msg.has_timestamp = true;
     msg.timestamp = getTimeStamp();
     msg.has_seq = true;
@@ -28,7 +28,7 @@ public:
     msg.metric.datatype = 11;
     msg.metric.has_boolean_value = true;
     msg.metric.boolean_value = true;
-    return encodePb(triggerReadingPb_fields, msg, buffer, pbSize());
+    return encodePb(boolReadingPb_fields, msg, buffer, pbSize());
   }
 
   static constexpr const char *getName() { return "Shock"; }
