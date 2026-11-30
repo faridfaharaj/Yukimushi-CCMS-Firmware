@@ -35,7 +35,6 @@ void callback(char *topic, byte *payload, unsigned int length) {
   size_t n = min((size_t)length, sizeof(cstring) - 1);
   memcpy(cstring, payload, n);
   cstring[n] = '\0';
-
 }
 
 bool mqttConnect() {
@@ -207,3 +206,5 @@ bool CommsManager::mqttPublish(const char *topic, const uint8_t *payload,
                                size_t len) {
   return mqttClient.publish(topic, payload, len);
 }
+
+const char *CommsManager::getClient() { return clientId; }

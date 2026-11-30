@@ -8,7 +8,8 @@ namespace ComponentRegistry {
 
 DHT tempHumSensor(D1, DHT11);
 
-NewPing distanceSensor(D4, D7);
+InPin osPin(D4);
+ObstacleSensor obstacleSensor(osPin);
 
 InPin muxZ(A0);
 OutPin muxS0(D2), muxS1(D3);

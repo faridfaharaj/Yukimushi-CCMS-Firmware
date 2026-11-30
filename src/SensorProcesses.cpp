@@ -1,4 +1,5 @@
 #include "SensorProcesses.h"
+#include "CommsManager.h"
 #include "components/ComponentRegistry.h"
 #include "util.h"
 #include <cmath>
@@ -16,7 +17,7 @@ constexpr unsigned long TEMPERATURE_RATE_MS = 60000;
 
 constexpr unsigned long HUMIDITY_RATE_MS = 60000;
 
-constexpr unsigned long COVER_RATE_MS = 1000;
+constexpr unsigned long COVER_RATE_MS = 20;
 constexpr unsigned long COVER_DISTANCE_CM = 3;
 
 constexpr unsigned long GEOSPATIAL_RATE_MS = 500;
@@ -164,8 +165,7 @@ void readCovered() {
   if (!due(last, COVER_RATE_MS))
     return;
 
-  unsigned int cm = ComponentRegistry::distanceSensor.ping_cm();
-  bool hasCovered = cm > COVER_DISTANCE_CM;
+  bool hasCovered = ComponentRegistry::obstacleSensor.getState();
 
   static bool wasCovered = hasCovered;
 
@@ -208,6 +208,9 @@ void SensorProcesses::init(bool enableHumidityNTemperature,
 }
 
 void SensorProcesses::update() {
+  if (!CommsManager::timeReady())
+    return;
+
   SensorProcesses::readGeospatial();
   SensorProcesses::readLight();
   SensorProcesses::readAcceleration();

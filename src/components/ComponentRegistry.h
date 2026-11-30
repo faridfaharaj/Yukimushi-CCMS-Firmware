@@ -5,6 +5,7 @@
 #include "custom/LDR.h"
 #include "custom/DistanceSensor.h"
 #include "custom/Multiplexer.h"
+#include "custom/ObstacleSensor.h"
 #include <Arduino.h>
 #include <DHT.h>
 #include <SoftwareSerial.h>
@@ -12,7 +13,7 @@
 
 namespace ComponentRegistry {
 extern DHT tempHumSensor;
-extern NewPing distanceSensor;
+extern ObstacleSensor obstacleSensor;
 extern Multiplexer multiplexer;
 extern Accelerometer accelerometer;
 extern LDR ldr;

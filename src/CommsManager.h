@@ -28,6 +28,10 @@ bool timeInit();
 
 void ntpInit();
 
+inline bool timeReady() { return time(nullptr) > 1700000000; }
+
 const char *getTopic(MqttTopicMessageType type);
+
+const char *getClient();
 
 } // namespace CommsManager

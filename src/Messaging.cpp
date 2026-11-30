@@ -2,6 +2,7 @@
 #include "CommsManager.h"
 #include "SensorProcesses.h"
 #include "storage/InMemoryStorage.h"
+#include "storage/containers/Alive.h"
 #include "util.h"
 #include <ESP8266WiFi.h>
 #include <LittleFS.h>
@@ -9,7 +10,7 @@
 
 namespace Messaging {
 
-constexpr unsigned long STATUS_UPDATE_RATE_MS = 60000;
+constexpr unsigned long STATUS_UPDATE_RATE_MS = 50000;
 
 WiFiEventHandler onConnected;
 uint8_t seq = 0;
@@ -28,44 +29,64 @@ template <typename T> bool publishReadingBase(T &reading) {
 }
 
 bool publishReading(HumidityReading &reading) {
-  CommsManager::bluetoothSend("{\"type\":\"humidity\",\"value\":",
-                              reading.getHumidityPercentage(), "}\n");
+  CommsManager::bluetoothSend("{\"device\":\"", CommsManager::getClient(),
+                              "\",\"type\":\"", reading.getName(),
+                              "\",\"value\":", reading.getHumidityPercentage(),
+                              "}\n");
 
   return publishReadingBase(reading);
 }
+
 bool publishReading(TemperatureReading &reading) {
-  CommsManager::bluetoothSend(
-      "{\"type\":\"temperature\",\"value\":", reading.getDegrees(), "}\n");
+  CommsManager::bluetoothSend("{\"device\":\"", CommsManager::getClient(),
+                              "\",\"type\":\"", reading.getName(),
+                              "\",\"value\":", reading.getDegrees(), "}\n");
 
   return publishReadingBase(reading);
 }
+
 bool publishReading(LightReading &reading) {
-  CommsManager::bluetoothSend(
-      "{\"type\":\"light\",\"value\":", reading.getLux(), "}\n");
+  CommsManager::bluetoothSend("{\"device\":\"", CommsManager::getClient(),
+                              "\",\"type\":\"", reading.getName(),
+                              "\",\"value\":", reading.getLux(), "}\n");
 
   return publishReadingBase(reading);
 }
+
 bool publishReading(CoverReading &reading) {
-  if (reading.getOpen())
-    CommsManager::bluetoothSend("{\"type\":\"cover\",\"open\":true}\n");
+  CommsManager::bluetoothSend("{\"device\":\"", CommsManager::getClient(),
+                              "\",\"type\":\"", reading.getName(), "\"}\n");
 
   return publishReadingBase(reading);
 }
+
 bool publishReading(ShockReading &reading) {
-  CommsManager::bluetoothSend("{\"type\":\"shock\"}\n");
+  CommsManager::bluetoothSend("{\"device\":\"", CommsManager::getClient(),
+                              "\",\"type\":\"", reading.getName(), "\"}\n");
 
   return publishReadingBase(reading);
 }
+
 bool publishReading(TippedReading &reading) {
-  CommsManager::bluetoothSend("{\"type\":\"tipped\"}\n");
+  CommsManager::bluetoothSend("{\"device\":\"", CommsManager::getClient(),
+                              "\",\"type\":\"", reading.getName(), "\"}\n");
 
   return publishReadingBase(reading);
 }
+
 bool publishReading(GeospatialReading &reading) {
+  CommsManager::bluetoothSend("{\"device\":\"", CommsManager::getClient(),
+                              "\",\"type\":\"", reading.getName(),
+                              "\",\"latitude\":", reading.getLatitude(),
+                              ",\"longitude\":", reading.getLongitude(), "}\n");
+
   return publishReadingBase(reading);
 }
 
 template <typename T> void processReading(T &reading) {
+  CommsManager::bluetoothSend("{\"device\":\"", CommsManager::getClient(),
+                              "\",\"type\":\"", reading.getName(), "\"}\n");
+
   if (!publishReading(reading)) {
     InMemoryStorage::store(reading);
   }
@@ -85,13 +106,19 @@ template <typename T> bool publishStored() {
   return true;
 }
 
-bool sendStatusUpdate(DeviceState state) {
-  uint8_t payload = static_cast<uint8_t>(state);
+bool sendStatusUpdate() {
 
-  return (CommsManager::wifiConnected() && CommsManager::mqttConnected() &&
-          CommsManager::mqttPublish(
-              CommsManager::getTopic(MqttTopicMessageType::DDATA), &payload,
-              sizeof(payload)));
+  Alive update(time(nullptr));
+  uint8_t buffer[update.pbSize()];
+  size_t n = update.serializePb(buffer, seq);
+
+  if (CommsManager::wifiConnected() && CommsManager::mqttConnected() &&
+      CommsManager::mqttPublish(
+          CommsManager::getTopic(MqttTopicMessageType::NDATA), buffer, n)) {
+    seq++;
+    return true;
+  }
+  return false;
 }
 
 } // namespace Messaging
@@ -121,9 +148,11 @@ void Messaging::init() {
 }
 
 void Messaging::update() {
+  if (!CommsManager::timeReady())
+    return;
 
   static unsigned long last = 0;
   if (due(last, STATUS_UPDATE_RATE_MS)) {
-    sendStatusUpdate(DeviceState::ONLINE);
+    sendStatusUpdate();
   }
 }
