@@ -178,6 +178,8 @@ void CommsManager::mqttInit(const char *server, uint16_t port,
   Serial.println(mqttServer);
   Serial.print("port: ");
   Serial.println(port);
+  Serial.print("client: ");
+  Serial.println(clientId);
 }
 
 void CommsManager::ntpInit() { configTime(0, 0, "pool.ntp.org"); }
@@ -208,3 +210,4 @@ bool CommsManager::mqttPublish(const char *topic, const uint8_t *payload,
 }
 
 const char *CommsManager::getClient() { return clientId; }
+

@@ -28,64 +28,53 @@ template <typename T> bool publishReadingBase(T &reading) {
   return false;
 }
 
-bool publishReading(HumidityReading &reading) {
+void sendBluetooth(HumidityReading &reading) {
   CommsManager::bluetoothSend("{\"device\":\"", CommsManager::getClient(),
                               "\",\"type\":\"", reading.getName(),
                               "\",\"value\":", reading.getHumidityPercentage(),
                               "}\n");
-
-  return publishReadingBase(reading);
 }
 
-bool publishReading(TemperatureReading &reading) {
+void sendBluetooth(TemperatureReading &reading) {
   CommsManager::bluetoothSend("{\"device\":\"", CommsManager::getClient(),
                               "\",\"type\":\"", reading.getName(),
                               "\",\"value\":", reading.getDegrees(), "}\n");
-
-  return publishReadingBase(reading);
 }
 
-bool publishReading(LightReading &reading) {
+void sendBluetooth(LightReading &reading) {
   CommsManager::bluetoothSend("{\"device\":\"", CommsManager::getClient(),
                               "\",\"type\":\"", reading.getName(),
                               "\",\"value\":", reading.getLux(), "}\n");
-
-  return publishReadingBase(reading);
 }
 
-bool publishReading(CoverReading &reading) {
+void sendBluetooth(CoverReading &reading) {
   CommsManager::bluetoothSend("{\"device\":\"", CommsManager::getClient(),
                               "\",\"type\":\"", reading.getName(), "\"}\n");
-
-  return publishReadingBase(reading);
 }
 
-bool publishReading(ShockReading &reading) {
+void sendBluetooth(ShockReading &reading) {
   CommsManager::bluetoothSend("{\"device\":\"", CommsManager::getClient(),
                               "\",\"type\":\"", reading.getName(), "\"}\n");
-
-  return publishReadingBase(reading);
 }
 
-bool publishReading(TippedReading &reading) {
+void sendBluetooth(TippedReading &reading) {
   CommsManager::bluetoothSend("{\"device\":\"", CommsManager::getClient(),
                               "\",\"type\":\"", reading.getName(), "\"}\n");
-
-  return publishReadingBase(reading);
 }
 
-bool publishReading(GeospatialReading &reading) {
+void sendBluetooth(GeospatialReading &reading) {
   CommsManager::bluetoothSend("{\"device\":\"", CommsManager::getClient(),
                               "\",\"type\":\"", reading.getName(),
                               "\",\"latitude\":", reading.getLatitude(),
                               ",\"longitude\":", reading.getLongitude(), "}\n");
+}
 
+template <typename T> bool publishReading(T &reading) {
   return publishReadingBase(reading);
 }
 
 template <typename T> void processReading(T &reading) {
-  CommsManager::bluetoothSend("{\"device\":\"", CommsManager::getClient(),
-                              "\",\"type\":\"", reading.getName(), "\"}\n");
+  sendBluetooth(reading);
 
   if (!publishReading(reading)) {
     InMemoryStorage::store(reading);
@@ -111,6 +100,9 @@ bool sendStatusUpdate() {
   Alive update(time(nullptr));
   uint8_t buffer[update.pbSize()];
   size_t n = update.serializePb(buffer, seq);
+
+  CommsManager::bluetoothSend("{\"device\":\"", CommsManager::getClient(),
+                              "\",\"type\":\"", update.getName(), "\"}\n");
 
   if (CommsManager::wifiConnected() && CommsManager::mqttConnected() &&
       CommsManager::mqttPublish(

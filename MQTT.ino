@@ -48,6 +48,7 @@ void setup() {
   CommsManager::mqttInit(mqttServer, port, org);
 
   ComponentRegistry::initializeComponents();
+  ComponentRegistry::bluetooth.setBluetoothName(CommsManager::getClient());
 
   SensorProcesses::init(humidityNTemperatureEnabled, accelerationEnabled,
                         lightEnabled, proximityEnabled, geospatialEnabled);

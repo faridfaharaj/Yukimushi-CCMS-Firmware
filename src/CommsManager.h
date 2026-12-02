@@ -19,9 +19,9 @@ bool mqttConnected();
 bool mqttPublish(const char *topic, const uint8_t *payload, size_t size);
 
 template <typename... Args> void bluetoothSend(Args &&...args) {
-  (ComponentRegistry::bluetooth.print(std::forward<Args>(args)), ...);
+  (ComponentRegistry::bluetooth.getSerial().print(std::forward<Args>(args)), ...);
 
-  ComponentRegistry::bluetooth.println();
+  ComponentRegistry::bluetooth.getSerial().println();
 }
 
 bool timeInit();
