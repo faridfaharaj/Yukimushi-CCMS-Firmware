@@ -1,4 +1,9 @@
 # Yukimushi Cold Chain Monitor System Firmware
+
+<img width="2250" height="692" alt="BannerLong" src="https://github.com/user-attachments/assets/2928878f-ee57-4d95-bce1-1ad51bfac9bf" />
+
+
+
 Arduino firmware for Yukimushi Cold Chain Monitoring System's devices.
 
 # Requirements 
